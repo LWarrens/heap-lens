@@ -1,0 +1,14 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "16px"}}}%%
+flowchart LR
+    H[("Live object heap<br/>Player, Scene, Inventory, ...")] -->|"read&lt;T&gt;() / readBytes()"| T["Transport<br/><i>e.g. LiveProcessTransport</i><br/>OS-level memory read"]
+    T --> E["Engine&lt;Transport&gt;<br/>.expand(root)"]
+    M["ObjectModel<br/><i>e.g. a CPython or game-engine model</i><br/>typeName / decode / expand"] --> E
+    E --> V["Value tree<br/>typed leaves + labeled sentinels"]
+    V -->|"toJson() / writeJson()"| OUT(["DOM-like inspectable tree<br/>UI panel &middot; diff &middot; live agent"])
+
+    style H fill:#eeeeee,stroke:#999999
+    style T fill:#dbe9f6,stroke:#5b7fa6
+    style M fill:#dbe9f6,stroke:#5b7fa6
+    style E fill:#f7e6c4,stroke:#b8934a
+    style V fill:#dcecdc,stroke:#5f9e6e
+    style OUT fill:#dcecdc,stroke:#5f9e6e

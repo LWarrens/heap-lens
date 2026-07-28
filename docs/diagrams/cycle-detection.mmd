@@ -1,0 +1,34 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "15px"}}}%%
+flowchart TB
+    subgraph BAD["✗ Global visited-set - NOT what heap-lens does"]
+        direction TB
+        broot["root"] --> bA["A"]
+        broot --> bB["B"]
+        bA --> bS["S"]
+        bB --> bStub(["S - stub<br/>already visited"]):::stub
+        bS --> bx["x"]
+        bS --> by["y"]
+        note1["B→S edge looks empty:<br/>shared structure is destroyed"]:::note
+    end
+
+    subgraph GOOD["✓ Ancestor-path - what heap-lens does"]
+        direction TB
+        groot["root"] --> gA["A"]
+        groot --> gB["B"]
+        gA --> gS1["S"]
+        gB --> gS2["S"]
+        gS1 --> gx1["x"]
+        gS1 --> gy1["y"]
+        gS2 --> gx2["x"]
+        gS2 --> gy2["y"]
+        note2["S expands fully under<br/>every parent that reaches it"]:::note
+    end
+
+    subgraph REAL["A genuine cycle still gets caught"]
+        direction LR
+        rroot["root"] --> rC["C"]
+        rC --> rC2(["C - Cycle<br/>C is on its own<br/>ancestor path"]):::stub
+    end
+
+    classDef stub fill:#f6d9c4,stroke:#b06a3a
+    classDef note fill:none,stroke:none,color:#666

@@ -1,0 +1,18 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "16px"}}}%%
+flowchart LR
+    subgraph LOOP["Real-time agentic loop against a live, unpaused target"]
+        direction LR
+        A["Agent<br/>decides next action"] -->|"bumpGeneration()"| B["CachingTransport<br/>invalidate stale pages"]
+        B --> C["Engine.expand(root)<br/>bounded, interactive-rate walk"]
+        C --> D["Value tree<br/>this tick's snapshot"]
+        D --> Diff["Diff vs. previous tick<br/>sentinels &ne; real change"]
+        Diff --> A
+    end
+    D -.->|"drives"| F(["Action: send input,<br/>call an API,<br/>re-scan a subtree deeper"])
+
+    style A fill:#f7e6c4,stroke:#b8934a
+    style B fill:#dbe9f6,stroke:#5b7fa6
+    style C fill:#f7e6c4,stroke:#b8934a
+    style D fill:#dcecdc,stroke:#5f9e6e
+    style Diff fill:#dcecdc,stroke:#5f9e6e
+    style F fill:#f6d9c4,stroke:#b06a3a

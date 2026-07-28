@@ -1,0 +1,34 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "15px"}}}%%
+flowchart TD
+    START(["visitNode(addr)"]) --> CANCEL{"cancelled?"}
+    CANCEL -- yes --> THROW["throw TraversalCancelled"]
+    CANCEL -- no --> TYPE["resolve typeName<br/><i>cached per-scan</i>"]
+    TYPE -- read failed --> UNREADABLE1(["UnexpandedReference<br/>Unreadable"])
+    TYPE -- ok --> CYCLE{"on ancestor<br/>path?"}
+    CYCLE -- yes --> CYC(["Cycle"])
+    CYCLE -- no --> IGNORE{"filter says<br/>ignore type?"}
+    IGNORE -- yes --> IGN(["UnexpandedReference<br/>IgnoredType"])
+    IGNORE -- no --> OPAQUE{"opaque<br/>type?"}
+    OPAQUE -- yes --> OPQ(["UnexpandedReference<br/>Opaque"])
+    OPAQUE -- no --> PRIM{"decode as<br/>primitive?"}
+    PRIM -- unreadable --> UNREADABLE2(["UnexpandedReference<br/>Unreadable"])
+    PRIM -- yes, leaf value --> LEAF(["decoded leaf value"])
+    PRIM -- not a primitive --> DEPTH{"past depth<br/>budget?"}
+    DEPTH -- yes --> DL(["DepthLimit"])
+    DEPTH -- no --> COLL{"decode as<br/>collection?"}
+    COLL -- header unreadable --> UNREADABLE3(["UnexpandedReference<br/>ContainerHeaderUnreadable"])
+    COLL -- yes --> EXPAND_COLL["expand entries<br/><i>budgeted, truncation labeled</i>"]
+    COLL -- not a collection --> HANDLER{"custom TypeHandler<br/>claims it?"}
+    HANDLER -- yes, handled --> HANDLED(["handler-produced value"])
+    HANDLER -- no / declined --> GENERIC["read attribute table,<br/>recurse each member"]
+    GENERIC -- unreadable --> UNREADABLE4(["UnexpandedReference<br/>Unreadable"])
+    GENERIC -- no attribute table --> UNEXP(["UnexpandedReference<br/>Unexpandable"])
+    GENERIC -- ok --> AFTER["afterExpand hook<br/><i>enrich, no 2nd pass</i>"]
+    AFTER --> OBJ(["Object"])
+
+    classDef sentinel fill:#f6d9c4,stroke:#b06a3a
+    classDef leaf fill:#dcecdc,stroke:#5f9e6e
+    classDef decision fill:#f0f0f0,stroke:#888
+    class UNREADABLE1,UNREADABLE2,UNREADABLE3,UNREADABLE4,CYC,IGN,OPQ,DL,UNEXP sentinel
+    class LEAF,HANDLED,OBJ leaf
+    class CANCEL,CYCLE,IGNORE,OPAQUE,PRIM,DEPTH,COLL,HANDLER decision

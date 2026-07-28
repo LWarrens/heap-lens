@@ -1,0 +1,22 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "16px"}}}%%
+flowchart LR
+    subgraph AXES["Three orthogonal axes - swap any one without touching the engine"]
+        direction TB
+        T["<b>Transport</b><br/>How do I read N bytes at address X?<br/><i>C++20 concept, compile-time</i><br/>live process · core dump · minidump"]
+        O["<b>ObjectModel</b><br/>What is this, what does it point to?<br/><i>virtual interface, runtime-swappable</i><br/>CPython · Mono · Lua · your C structs"]
+        P["<b>Policy</b><br/>Of what I can decode, what do I want?<br/><i>virtual hooks, defaults are no-ops</i><br/>PropertyFilter · TypeHandler"]
+    end
+
+    T --> E
+    O --> E
+    P --> E
+
+    E["<b>Engine&lt;Transport&gt;</b><br/>pipeline order · cycle detection<br/>depth budgeting · sentinel emission<br/><i>invariant across every axis swap</i>"]
+
+    E -->|expand root| V["<b>Value</b><br/>typed tree: decoded leaves +<br/>labeled sentinels - Cycle, DepthLimit,<br/>UnexpandedReference, CollectionTruncated"]
+
+    style T fill:#dbe9f6,stroke:#5b7fa6
+    style O fill:#dbe9f6,stroke:#5b7fa6
+    style P fill:#dbe9f6,stroke:#5b7fa6
+    style E fill:#f7e6c4,stroke:#b8934a
+    style V fill:#dcecdc,stroke:#5f9e6e

@@ -1,0 +1,17 @@
+# Build output
+build/
+build-*/
+build_*/
+out/
+
+# CMake user/config leftovers
+CMakeUserPresets.json
+
+# Editor / OS cruft
+.agents/
+.claude/
+.codex/
+.vscode/
+.idea/
+*.user
+.DS_Store

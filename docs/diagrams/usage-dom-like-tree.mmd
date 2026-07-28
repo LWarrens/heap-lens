@@ -1,0 +1,35 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "15px"}}}%%
+flowchart LR
+    subgraph APP["Live application heap - a running game process, unpaused"]
+        direction TB
+        gs(["GameState"]):::live --> pl(["Player<br/>name, hp"]):::live
+        gs --> sc(["Scene"]):::live
+        gs --> rend(["Renderer<br/><i>opaque handle</i>"]):::live
+        pl --> inv(["Inventory<br/>Sword, Potion"]):::live
+        sc --> e1(["Entity (avatar)"]):::live
+        sc --> e2(["Entity (NPC)"]):::live
+        e1 --> pl
+        e2 --> inv
+        e1 --> sc
+    end
+
+    gs ==>|"engine.expand(root)"| tgs
+
+    subgraph TREE["Returned Value tree - a DOM-like, JSON-serializable graph"]
+        direction TB
+        tgs["Object: GameState"]:::leaf --> tpl["Object: Player<br/>name='Aria', hp=87"]:::leaf
+        tgs --> tsc["Object: Scene"]:::leaf
+        tgs --> trend(["UnexpandedReference<br/>Opaque"]):::sentinel
+        tpl --> tinv["List: Inventory<br/>['Sword','Potion']"]:::leaf
+        tsc --> te1["Object: Entity (avatar)"]:::leaf
+        tsc --> te2["Object: Entity (NPC)"]:::leaf
+        te1 --> tpl2["Object: Player<br/>(materialized again - not a stub)"]:::leaf
+        te2 --> tinv2["List: Inventory<br/>(materialized again - not a stub)"]:::leaf
+        te1 --> tcyc(["Cycle<br/>back to Scene"]):::sentinel
+    end
+
+    classDef live fill:#eeeeee,stroke:#999999,color:#555
+    classDef sentinel fill:#f6d9c4,stroke:#b06a3a
+    classDef leaf fill:#dcecdc,stroke:#5f9e6e
+    style APP fill:none,stroke:#888,stroke-dasharray: 4 3
+    style TREE fill:none,stroke:#888

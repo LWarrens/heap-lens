@@ -1,0 +1,13 @@
+@PACKAGE_INIT@
+
+# Package config for heap-lens. A downstream project consumes the engine with:
+#
+#   find_package(heap_lens CONFIG REQUIRED)
+#   target_link_libraries(my_app PRIVATE heap_lens::engine)
+#
+# Only the runtime-neutral engine is exported/installed; the toy and CPython
+# fixtures are test/proof scaffolding, not part of the public library.
+
+include("${CMAKE_CURRENT_LIST_DIR}/heap_lens-targets.cmake")
+
+check_required_components(heap_lens)
